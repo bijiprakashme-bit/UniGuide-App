@@ -1,0 +1,44 @@
+{% extends "dashboard.html" %}
+{% set active = 'finance' %}
+{% set page_title = page_title or 'Banking & Finance' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">account_balance</div>
+  <div>
+    <h1 class="page-title">Banking, NHS &amp; Finance Guides</h1>
+    <p class="page-intro">Step-by-step arrival guidance for UK bank accounts, NHS registration, and council tax.</p>
+  </div>
+</div>
+
+<div class="demo-banner">
+  <strong>Sample guidance:</strong> Informational checklist only — do not enter real bank account numbers, PINs, or sort codes.
+</div>
+
+{% for category, guides in grouped_guides.items() %}
+<section class="finance-guide">
+  <div class="guide-category">{{ category | replace('_', ' ') }}</div>
+  {% for guide in guides %}
+  <div class="basket-item">
+    <label class="task" style="margin:0;flex:1;">
+      {% if current_user.is_authenticated %}
+      <input type="checkbox"
+             class="finance-toggle"
+             data-url="{{ url_for('finance.toggle_guide', id=guide.id) }}"
+             {% if completed_ids and guide.id in completed_ids %}checked{% endif %}>
+      {% endif %}
+      <span>
+        <strong>{{ guide.title }}</strong>
+        {% if guide.description %}<small>{{ guide.description }}</small>{% endif %}
+        {% if guide.content %}<small style="display:block;color:#475569;margin-top:4px;">{{ guide.content }}</small>{% endif %}
+      </span>
+    </label>
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<div class="empty-state">
+  <p>No finance guides available yet.</p>
+</div>
+{% endfor %}
+{% endblock %}

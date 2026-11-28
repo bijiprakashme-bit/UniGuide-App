@@ -1,0 +1,47 @@
+{% extends "dashboard.html" %}
+{% set active = 'kits' %}
+{% set page_title = page_title or 'Starter Kits' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">inventory_2</div>
+  <div>
+    <h1 class="page-title">First-Night &amp; Starter Kits</h1>
+    <p class="page-intro">Arrival essentials — bedding, kitchenware, and bathroom packs ready for your move-in.</p>
+  </div>
+</div>
+
+<div class="demo-banner">
+  <strong>Sample kits:</strong> Demonstration catalogue for local preview. No real payment or dispatch occurs.
+</div>
+
+<div class="page-actions">
+  {% if current_user.is_authenticated %}
+  <a class="btn-primary" href="{{ url_for('kits.basket') }}">View Kit Basket</a>
+  <a class="btn-outline" href="{{ url_for('kits.orders') }}">Kit Order History</a>
+  {% endif %}
+</div>
+
+{% set kit_icons = {
+  'sleep-kit': 'bed',
+  'kitchen-starter': 'kitchen',
+  'study-essentials': 'menu_book',
+  'bathroom-kit': 'bathtub'
+} %}
+<div class="kit-grid">
+  {% for cat in categories %}
+  <article class="kit-card">
+    <div class="module-icon material-symbols-outlined" style="width:42px;height:42px;font-size:22px;border-radius:10px;" aria-hidden="true">{{ kit_icons.get(cat.slug, 'inventory_2') }}</div>
+    <h3 style="margin:4px 0;"><a href="{{ url_for('kits.category', slug=cat.slug) }}">{{ cat.name }}</a></h3>
+    <p class="listing-meta">{{ cat.description }}</p>
+    <div class="listing-actions">
+      <a class="btn-outline" href="{{ url_for('kits.category', slug=cat.slug) }}">Browse items →</a>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state">
+    <p>No starter kit categories available yet.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

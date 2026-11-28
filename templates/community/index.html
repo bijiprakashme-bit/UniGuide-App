@@ -1,0 +1,70 @@
+{% extends "dashboard.html" %}
+{% set active = 'community' %}
+{% set page_title = page_title or 'Community' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon" aria-hidden="true"></div>
+  <div>
+    <h1 class="page-title">Student Community</h1>
+    <p class="page-intro">Discover study groups, cultural societies, and sports clubs.</p>
+  </div>
+</div>
+
+<div class="page-actions">
+  {% if current_user.is_authenticated %}
+  <a class="btn-primary" href="{{ url_for('community.create') }}">+ Create Group</a>
+  <a class="btn-outline" href="{{ url_for('community.my_groups') }}">My Groups</a>
+  {% endif %}
+</div>
+
+<form class="filter-form" method="get" action="{{ url_for('community.index') }}">
+  <input type="text" name="q" placeholder="Search groups…" value="{{ request.args.get('q','') }}">
+  <select name="category">
+    <option value="">All categories</option>
+    <option value="study" {% if request.args.get('category')=='study' %}selected{% endif %}>Study</option>
+    <option value="cultural" {% if request.args.get('category')=='cultural' %}selected{% endif %}>Cultural</option>
+    <option value="sports" {% if request.args.get('category')=='sports' %}selected{% endif %}>Sports</option>
+    <option value="social" {% if request.args.get('category')=='social' %}selected{% endif %}>Social</option>
+  </select>
+  <input type="text" name="university" placeholder="University…" value="{{ request.args.get('university','') }}">
+  <button type="submit" class="primary">Search</button>
+  {% if request.args %}
+  <a href="{{ url_for('community.index') }}" class="text-btn">Clear</a>
+  {% endif %}
+</form>
+
+<div class="housing-grid">
+  {% for group in groups %}
+  <article class="group-card">
+    <div class="tag-list">
+      {% if group.category %}<span class="tag">{{ group.category | title }}</span>{% endif %}
+      {% if group.university %}<span class="tag">{{ group.university }}</span>{% endif %}
+    </div>
+    <h3 style="margin:4px 0;"><a href="{{ url_for('community.detail', slug=group.slug) }}">{{ group.name }}</a></h3>
+    <p class="listing-meta">{{ group.description }}</p>
+    <p class="listing-meta">{{ group.memberships | length }} member(s){% if group.max_members %} / {{ group.max_members }} max{% endif %}</p>
+    <div class="listing-actions">
+      <a class="btn-outline btn-sm" href="{{ url_for('community.detail', slug=group.slug) }}">View group</a>
+      {% if current_user.is_authenticated %}
+        {% if member_group_ids and group.id in member_group_ids %}
+        <form method="post" action="{{ url_for('community.leave', slug=group.slug) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-danger">Leave</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('community.join', slug=group.slug) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-primary btn-sm">Join</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state">
+    <p>No community groups found. <a href="{{ url_for('community.index') }}">View all groups</a></p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

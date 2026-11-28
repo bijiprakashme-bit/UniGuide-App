@@ -1,0 +1,49 @@
+{% extends "dashboard.html" %}
+{% set active = 'events' %}
+{% set page_title = 'My Events' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">confirmation_number</div>
+  <div>
+    <h1 class="page-title">My Events</h1>
+    <p class="page-intro">Events you have RSVP'd to.</p>
+  </div>
+</div>
+
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('events.index') }}">← Discover more events</a>
+</div>
+
+<section class="panel">
+  <h3>Upcoming</h3>
+  {% for rsvp in upcoming_rsvps %}
+  <div class="event-card">
+    <div class="datebox">{{ rsvp.event.event_date.strftime('%b').upper() }}<b>{{ rsvp.event.event_date.strftime('%d') }}</b></div>
+    <div style="flex:1;">
+      <strong><a href="{{ url_for('events.detail', slug=rsvp.event.slug) }}">{{ rsvp.event.title }}</a></strong>
+      <div class="listing-meta">{{ rsvp.event.event_date.strftime('%d %b %Y, %H:%M') }} · {{ rsvp.event.venue }}</div>
+    </div>
+    <form method="post" action="{{ url_for('events.cancel_rsvp', slug=rsvp.event.slug) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-danger">Cancel</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="empty-state">No upcoming RSVPs. <a href="{{ url_for('events.index') }}">Browse events →</a></p>
+  {% endfor %}
+
+  {% if past_rsvps %}
+  <h3 style="margin-top:24px;">Past Events</h3>
+  {% for rsvp in past_rsvps %}
+  <div class="event-card" style="opacity:.75;">
+    <div class="datebox">{{ rsvp.event.event_date.strftime('%b').upper() }}<b>{{ rsvp.event.event_date.strftime('%d') }}</b></div>
+    <div>
+      <strong><a href="{{ url_for('events.detail', slug=rsvp.event.slug) }}">{{ rsvp.event.title }}</a></strong>
+      <div class="listing-meta">{{ rsvp.event.event_date.strftime('%d %b %Y') }} · {{ rsvp.event.venue }}</div>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

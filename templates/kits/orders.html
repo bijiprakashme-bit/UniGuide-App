@@ -1,0 +1,38 @@
+{% extends "dashboard.html" %}
+{% set active = 'kits' %}
+{% set page_title = 'Kit Orders' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon" aria-hidden="true"></div>
+  <div>
+    <h1 class="page-title">Your Kit Orders</h1>
+    <p class="page-intro">History of your demonstration starter kit orders.</p>
+  </div>
+</div>
+
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('kits.index') }}">← Back to starter kits</a>
+</div>
+
+<section class="panel">
+  {% for order in orders %}
+  <div class="basket-item">
+    <div>
+      <strong>Kit Order #{{ order.id }}</strong>
+      <span class="sample-badge">{{ order.status | title }}</span>
+      {% if order.is_demo %}<span class="pill pill-amber">Demo</span>{% endif %}
+      <div class="listing-meta">{{ order.created_at.strftime('%d %b %Y') if order.created_at else '' }} · {{ order.items | length }} item(s)</div>
+    </div>
+    <div class="inline-form">
+      <strong>£{{ "%.2f"|format(order.total_gbp or 0) }}</strong>
+      <a class="btn-outline btn-sm" href="{{ url_for('kits.order_detail', id=order.id) }}">View</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No kit orders placed yet. <a href="{{ url_for('kits.index') }}">Browse starter kits →</a></p>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

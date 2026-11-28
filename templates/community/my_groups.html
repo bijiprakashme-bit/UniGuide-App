@@ -1,0 +1,39 @@
+{% extends "dashboard.html" %}
+{% set active = 'community' %}
+{% set page_title = 'My Groups' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">groups</div>
+  <div>
+    <h1 class="page-title">My Community Groups</h1>
+    <p class="page-intro">Groups you have joined or created.</p>
+  </div>
+</div>
+
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('community.index') }}">← Browse all groups</a>
+  <a class="btn-primary" href="{{ url_for('community.create') }}">+ Create Group</a>
+</div>
+
+<div class="housing-grid">
+  {% for m in memberships %}
+  {% set group = m.group if m.group is defined else m %}
+  <article class="group-card">
+    <div class="tag-list">
+      {% if group.category %}<span class="tag">{{ group.category | title }}</span>{% endif %}
+      {% if m.role is defined %}<span class="verified-badge">{{ m.role | title }}</span>{% endif %}
+    </div>
+    <h3 style="margin:4px 0;"><a href="{{ url_for('community.detail', slug=group.slug) }}">{{ group.name }}</a></h3>
+    <p class="listing-meta">{{ group.description }}</p>
+    <div class="listing-actions">
+      <a class="btn-outline btn-sm" href="{{ url_for('community.detail', slug=group.slug) }}">Open group</a>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state">
+    <p>You haven't joined any groups yet. <a href="{{ url_for('community.index') }}">Discover community groups →</a></p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

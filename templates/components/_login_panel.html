@@ -1,0 +1,14 @@
+<section class="brand-panel">
+  <div>
+    {% include "components/_brand.html" %}
+    <div class="eyebrow">Your new chapter starts here</div>
+    <h1>Settle faster.<br>Live better.<br>Belong here.</h1>
+    <p>Your complete companion for moving, living and thriving in the UK. Get connected, find a home, and discover your community — all in one place.</p>
+  </div>
+  <div>
+    <div class="city-art material-symbols-outlined" role="img" aria-label="University campus illustration" style="font-size:48px;">apartment</div>
+    <div class="feature-list">
+      {% for feature in features %}<span>{{ feature }}</span>{% endfor %}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,68 @@
+{% extends "dashboard.html" %}
+{% set active = 'groceries' %}
+{% set page_title = 'Grocery Checkout' %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('groceries.basket') }}">← Back to basket</a>
+</div>
+
+<div class="demo-banner">
+  <strong>Demo order — no payment taken:</strong> Submitting this form records a demonstration order only.
+</div>
+
+<div class="detail-grid">
+  <section class="panel">
+    <h1 class="page-title">Delivery Details</h1>
+    <form class="module-form" method="post" action="{{ url_for('groceries.checkout') }}">
+      {% if form is defined %}
+        {{ form.hidden_tag() }}
+        <div class="field">
+          <label for="delivery_address">Delivery address</label>
+          {{ form.delivery_address(id="delivery_address", placeholder="Flat / Hall name, street, postcode") }}
+          {% if form.delivery_address.errors %}
+          <ul class="field-error">{% for err in form.delivery_address.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label for="delivery_date">Preferred delivery date</label>
+          {{ form.delivery_date(id="delivery_date", type="date") }}
+          {% if form.delivery_date.errors %}
+          <ul class="field-error">{% for err in form.delivery_date.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+        {% if form.notes is defined %}
+        <div class="field">
+          <label for="notes">Delivery notes (optional)</label>
+          {{ form.notes(id="notes") }}
+        </div>
+        {% endif %}
+      {% else %}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="delivery_address">Delivery address</label>
+          <textarea id="delivery_address" name="delivery_address" required placeholder="Flat / Hall name, street, postcode"></textarea>
+        </div>
+        <div class="field">
+          <label for="delivery_date">Preferred delivery date</label>
+          <input id="delivery_date" name="delivery_date" type="date" required>
+        </div>
+      {% endif %}
+      <button type="submit" class="btn-primary">Place Demo Order</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h3>Order Summary</h3>
+    {% if basket and basket.items %}
+      {% for item in basket.items %}
+      <div class="basket-item">
+        <span>{{ item.product.name }} × {{ item.quantity }}</span>
+        <strong>£{{ "%.2f"|format(item.unit_price_gbp * item.quantity) }}</strong>
+      </div>
+      {% endfor %}
+      <div class="basket-total">£{{ "%.2f"|format(basket.total_gbp or 0) }}</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "dashboard.html" %}
+{% set active = 'kits' %}
+{% set page_title = 'Kit Order #' ~ order.id %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('kits.orders') }}">← Back to kit orders</a>
+</div>
+
+<section class="panel">
+  <div class="tag-list">
+    <span class="verified-badge">{{ order.status | title }}</span>
+    {% if order.is_demo %}<span class="sample-badge">Demo order · no payment taken</span>{% endif %}
+  </div>
+  <h1 class="page-title" style="margin-top:8px;">Kit Order #{{ order.id }}</h1>
+  <p class="listing-meta">
+    Delivery to: {{ order.delivery_address or 'Not specified' }}
+    {% if order.delivery_date %} · Date: {{ order.delivery_date.strftime('%d %b %Y') }}{% endif %}
+    {% if order.delivery_window %} ({{ order.delivery_window }}){% endif %}
+  </p>
+
+  {% for order_item in order.items %}
+  <div class="basket-item">
+    <span>{{ order_item.item.name }} ({{ order_item.quantity }} × £{{ "%.2f"|format(order_item.unit_price_gbp) }})</span>
+    <strong>£{{ "%.2f"|format(order_item.unit_price_gbp * order_item.quantity) }}</strong>
+  </div>
+  {% endfor %}
+
+  <div class="basket-total">Total: £{{ "%.2f"|format(order.total_gbp or 0) }}</div>
+</section>
+{% endblock %}

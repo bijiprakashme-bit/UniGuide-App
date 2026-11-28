@@ -1,0 +1,71 @@
+{% extends "dashboard.html" %}
+{% set active = '' %}
+{% set page_title = page_title or 'Search Results' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon" aria-hidden="true">⌕</div>
+  <div>
+    <h1 class="page-title">Search Results{% if query %} for "{{ query }}"{% endif %}</h1>
+    <p class="page-intro">{{ results.total if results else 0 }} result(s) across housing, events, groceries, and gyms.</p>
+  </div>
+</div>
+
+{% if not query %}
+<div class="empty-state">
+  <p>Enter a search term in the top bar to search across UniGuide.</p>
+</div>
+{% elif results.total == 0 %}
+<div class="empty-state">
+  <p>No matches found for "{{ query }}". Try a different keyword.</p>
+</div>
+{% else %}
+  {% if results.housing %}
+  <section class="panel" style="margin-bottom:16px;">
+    <h3>Housing ({{ results.housing | length }})</h3>
+    {% for h in results.housing %}
+    <div class="basket-item">
+      <a href="{{ url_for('housing.detail', slug=h.slug) }}"><strong>{{ h.title }}</strong></a>
+      <span>{{ h.area }} · £{{ "%.0f"|format(h.rent_pcm) }}/mo</span>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if results.events %}
+  <section class="panel" style="margin-bottom:16px;">
+    <h3>Events ({{ results.events | length }})</h3>
+    {% for e in results.events %}
+    <div class="basket-item">
+      <a href="{{ url_for('events.detail', slug=e.slug) }}"><strong>{{ e.title }}</strong></a>
+      <span>{{ e.venue }} · {{ e.event_date.strftime('%d %b %Y') }}</span>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if results.groceries %}
+  <section class="panel" style="margin-bottom:16px;">
+    <h3>Groceries ({{ results.groceries | length }})</h3>
+    {% for g in results.groceries %}
+    <div class="basket-item">
+      <a href="{{ url_for('groceries.index', q=g.name) }}"><strong>{{ g.name }}</strong></a>
+      <span>£{{ "%.2f"|format(g.price) }}</span>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if results.gyms %}
+  <section class="panel">
+    <h3>Gyms ({{ results.gyms | length }})</h3>
+    {% for gm in results.gyms %}
+    <div class="basket-item">
+      <a href="{{ url_for('gyms.detail', slug=gm.slug) }}"><strong>{{ gm.name }}</strong></a>
+      <span>{{ gm.city }}</span>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

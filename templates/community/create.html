@@ -1,0 +1,60 @@
+{% extends "dashboard.html" %}
+{% set active = 'community' %}
+{% set page_title = 'Create Community Group' %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('community.index') }}">← Back to community</a>
+</div>
+
+<section class="panel" style="max-width:640px;">
+  <h1 class="page-title">Create Community Group</h1>
+  <form class="module-form" method="post" action="{{ url_for('community.create') }}">
+    {% if form is defined %}
+      {{ form.hidden_tag() }}
+      <div class="field">
+        <label for="name">Group name</label>
+        {{ form.name(id="name", placeholder="e.g. Newcastle Coding Society") }}
+        {% if form.name.errors %}<ul class="field-error">{% for err in form.name.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="description">Description</label>
+        {{ form.description(id="description", placeholder="What is this group about?") }}
+        {% if form.description.errors %}<ul class="field-error">{% for err in form.description.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        {{ form.category(id="category") }}
+        {% if form.category.errors %}<ul class="field-error">{% for err in form.category.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% if form.university is defined %}
+      <div class="field">
+        <label for="university">University (optional)</label>
+        {{ form.university(id="university") }}
+        {% if form.university.errors %}<ul class="field-error">{% for err in form.university.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% endif %}
+      {% if form.max_members is defined %}
+      <div class="field">
+        <label for="max_members">Max members (optional)</label>
+        {{ form.max_members(id="max_members", type="number", min="2") }}
+      </div>
+      {% endif %}
+    {% else %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="name">Group name</label><input id="name" name="name" required></div>
+      <div class="field"><label for="description">Description</label><textarea id="description" name="description" required></textarea></div>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="study">Study</option>
+          <option value="cultural">Cultural</option>
+          <option value="sports">Sports</option>
+          <option value="social">Social</option>
+        </select>
+      </div>
+    {% endif %}
+    <button type="submit" class="btn-primary">Create Group</button>
+  </form>
+</section>
+{% endblock %}

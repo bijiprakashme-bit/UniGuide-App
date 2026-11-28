@@ -1,0 +1,102 @@
+{% extends "dashboard.html" %}
+{% set active = 'travel' %}
+{% set page_title = page_title or 'Travel & Transit' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">directions_transit</div>
+  <div>
+    <h1 class="page-title">Travel &amp; Transit</h1>
+    <p class="page-intro">Local Metro passes, student railcards, and airport transfer enquiries.</p>
+  </div>
+</div>
+
+<div class="demo-banner">
+  <strong>Demo notice:</strong> Transit fares are sample figures and airport transfer enquiries are demonstration records only — no actual booking is made.
+</div>
+
+<div class="detail-grid">
+  <div>
+    <h2 style="margin-top:0;">Local Transit Passes</h2>
+    {% for item in transit_items %}
+    <article class="finance-guide">
+      <div class="tag-list">
+        <span class="tag">{{ item.provider or 'Transit' }}</span>
+        {% if item.validity %}<span class="tag">{{ item.validity }}</span>{% endif %}
+        {% if item.data_source == 'sample' %}<span class="sample-badge">Sample info</span>{% endif %}
+      </div>
+      <h3 style="margin:6px 0;">{{ item.title }}</h3>
+      <p class="listing-meta">{{ item.description }}</p>
+      {% if item.student_price_gbp is not none %}
+      <p class="listing-rent">
+        <strong>£{{ "%.2f"|format(item.student_price_gbp) }}</strong> student
+        {% if item.standard_price_gbp is not none %}
+        <small class="listing-meta">(standard £{{ "%.2f"|format(item.standard_price_gbp) }})</small>
+        {% endif %}
+      </p>
+      {% endif %}
+    </article>
+    {% else %}
+    <div class="empty-state"><p>No transit passes listed yet.</p></div>
+    {% endfor %}
+  </div>
+
+  <section class="panel">
+    <h3>Airport Transfer / Travel Enquiry</h3>
+    {% if current_user.is_authenticated %}
+    <form class="module-form" method="post" action="{{ url_for('travel.enquire') }}">
+      {{ form.hidden_tag() }}
+      <div class="field">
+        <label for="enquiry_type">Enquiry type</label>
+        {{ form.enquiry_type(id="enquiry_type") }}
+        {% if form.enquiry_type.errors %}<ul class="field-error">{% for err in form.enquiry_type.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="airport">Airport (if applicable)</label>
+        {{ form.airport(id="airport", placeholder="e.g. Newcastle International (NCL)") }}
+        {% if form.airport.errors %}<ul class="field-error">{% for err in form.airport.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="arrival_date">Arrival / travel date</label>
+        {{ form.arrival_date(id="arrival_date", type="date") }}
+        {% if form.arrival_date.errors %}<ul class="field-error">{% for err in form.arrival_date.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="arrival_time">Arrival time (optional)</label>
+        {{ form.arrival_time(id="arrival_time", placeholder="e.g. 14:30") }}
+      </div>
+      <div class="field">
+        <label for="destination">Destination address / hall</label>
+        {{ form.destination(id="destination", placeholder="e.g. Castle Leazes Halls") }}
+        {% if form.destination.errors %}<ul class="field-error">{% for err in form.destination.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="passengers">Passengers</label>
+        {{ form.passengers(id="passengers", type="number", min="1", max="20") }}
+        {% if form.passengers.errors %}<ul class="field-error">{% for err in form.passengers.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="notes">Notes (optional)</label>
+        {{ form.notes(id="notes", placeholder="Luggage count or flight details") }}
+      </div>
+      <button type="submit" class="btn-primary">Submit Demo Enquiry</button>
+    </form>
+
+    {% if enquiries %}
+    <h4 style="margin-top:20px;">Your Demo Enquiries</h4>
+    {% for enq in enquiries %}
+    <div class="basket-item">
+      <div>
+        <strong>{{ enq.enquiry_type | replace('_',' ') | title }}</strong>
+        <div class="listing-meta">{{ enq.destination }} · {{ enq.arrival_date.strftime('%d %b %Y') if enq.arrival_date else '' }}</div>
+      </div>
+      <span class="tag">{{ enq.status | title }}</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% else %}
+    <p><a href="{{ url_for('auth.login') }}">Sign in</a> to submit a demo travel enquiry.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

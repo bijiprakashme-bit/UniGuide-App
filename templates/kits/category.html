@@ -1,0 +1,59 @@
+{% extends "dashboard.html" %}
+{% set active = 'kits' %}
+{% set page_title = category.name %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('kits.index') }}">← All kit categories</a>
+  {% if current_user.is_authenticated %}
+  <a class="btn-primary" href="{{ url_for('kits.basket') }}">View Kit Basket</a>
+  {% endif %}
+</div>
+
+{% set kit_icons = {
+  'sleep-kit': 'bed',
+  'kitchen-starter': 'kitchen',
+  'study-essentials': 'menu_book',
+  'bathroom-kit': 'bathtub'
+} %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">{{ kit_icons.get(category.slug, 'inventory_2') }}</div>
+  <div>
+    <h1 class="page-title">{{ category.name }}</h1>
+    <p class="page-intro">{{ category.description }}</p>
+  </div>
+</div>
+
+<div class="product-grid">
+  {% for item in items %}
+  <article class="product-card">
+    <div class="tag-list">
+      {% if item.data_source == 'sample' %}<span class="sample-badge">Sample</span>{% endif %}
+      {% if item.is_available and item.stock_qty > 0 %}
+      <span class="verified-badge">In stock ({{ item.stock_qty }})</span>
+      {% else %}
+      <span class="spots-badge full">Out of stock</span>
+      {% endif %}
+    </div>
+    <h3 style="margin:4px 0;">{{ item.name }}</h3>
+    {% if item.description %}<p class="listing-meta">{{ item.description }}</p>{% endif %}
+    <div class="product-price">£{{ "%.2f"|format(item.price_gbp) }}</div>
+
+    {% if current_user.is_authenticated and item.is_available and item.stock_qty > 0 %}
+    <form method="post" action="{{ url_for('kits.basket_add') }}" class="inline-form" style="margin-top:auto;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="item_id" value="{{ item.id }}">
+      <input type="number" name="quantity" value="1" min="1" max="{{ item.stock_qty }}" class="qty-input" aria-label="Quantity">
+      <button type="submit" class="btn-primary btn-sm">Add to basket</button>
+    </form>
+    {% elif not current_user.is_authenticated %}
+    <a class="btn-outline btn-sm" href="{{ url_for('auth.login') }}">Sign in to order</a>
+    {% endif %}
+  </article>
+  {% else %}
+  <div class="empty-state">
+    <p>No items in this category yet.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "dashboard.html" %}
+{% set active = 'events' %}
+{% set page_title = event.title %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('events.index') }}">← Back to events</a>
+  {% if current_user.is_authenticated and (current_user.role == 'admin' or current_user.id == event.host_id) %}
+  <a class="btn-outline btn-sm" href="{{ url_for('events.edit', slug=event.slug) }}">Edit Event</a>
+  {% endif %}
+</div>
+
+<section class="panel">
+  <div class="tag-list">
+    {% if event.category %}<span class="tag">{{ event.category | title }}</span>{% endif %}
+    {% if event.data_source == 'sample' %}<span class="sample-badge">Sample event</span>{% endif %}
+    <span class="spots-badge {% if event.spots_left == 0 %}full{% endif %}">
+      {% if event.spots_left > 0 %}{{ event.spots_left }} spots left{% else %}Event full{% endif %}
+    </span>
+  </div>
+
+  <h1 class="page-title" style="margin-top:10px;">{{ event.title }}</h1>
+  <p class="listing-meta">
+    {{ event.event_date.strftime('%A, %d %B %Y at %H:%M') }} ·
+    {{ event.venue }}, {{ event.city }}
+  </p>
+  <p class="listing-meta">
+    {{ event.rsvp_count }} attending{% if event.capacity %} / {{ event.capacity }} capacity{% endif %}
+    {% if event.host %} · Hosted by {{ event.host.display_name }}{% endif %}
+  </p>
+
+  <p style="margin-top:16px;">{{ event.description }}</p>
+
+  <div style="margin-top:20px;">
+    {% if current_user.is_authenticated %}
+      {% if user_rsvp and user_rsvp.status == 'confirmed' %}
+      <p><span class="verified-badge">RSVP Confirmed for this event</span></p>
+      <form method="post" action="{{ url_for('events.cancel_rsvp', slug=event.slug) }}" style="margin-top:8px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-danger">Cancel RSVP</button>
+      </form>
+      {% elif event.spots_left > 0 %}
+      <form method="post" action="{{ url_for('events.rsvp', slug=event.slug) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-primary">RSVP to Event</button>
+      </form>
+      {% else %}
+      <p class="spots-badge full">This event has reached capacity.</p>
+      {% endif %}
+    {% else %}
+      <p><a href="{{ url_for('auth.login') }}">Sign in</a> to RSVP to this event.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

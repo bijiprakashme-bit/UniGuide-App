@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{# Dashboard shell: sidebar + topbar + content region. Module pages extend this
+   template and override the page_content block. #}
+
+{% block title %}{{ page_title }} — UniGuide{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/modules.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="dashboard">
+  {% include "components/_sidebar.html" %}
+  <main class="main">
+    {% include "components/_topbar.html" %}
+    <div class="content" id="pageContent">
+      {% block page_content %}
+        {% include "components/_welcome.html" %}
+        {% include "components/_hero.html" %}
+        {% include "components/_service_grid.html" %}
+        {% include "components/_dashboard_panels.html" %}
+      {% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/modules.js') }}" defer></script>
+{% endblock %}

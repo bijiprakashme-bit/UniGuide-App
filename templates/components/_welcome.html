@@ -1,0 +1,19 @@
+<div class="welcome">
+  <div>
+    <h1>Welcome back, {{ current_user_info.display_name if current_user_info else (student_name or 'Student') }}</h1>
+    <p>Here is your personalised overview to help you settle in and thrive in the UK.</p>
+  </div>
+  <div class="weather" id="weatherWidget" data-weather-url="{{ url_for('dashboard.weather_by_coords') }}">
+    <span class="weather-icon material-symbols-outlined" id="weatherIcon" aria-hidden="true">{{ weather.icon_name if weather and weather.icon_name else 'partly_cloudy_day' }}</span>
+    <div>
+      <strong id="weatherTemp">{{ weather.temperature if weather else '--°C' }}</strong>
+      <small id="weatherSummary">{{ weather.summary if weather else 'Weather unavailable' }}</small>
+      {% if weather and weather.is_live %}
+      <small id="weatherMeta" style="color:#137333;font-size:10px;display:block;">Live · Open-Meteo{% if weather.wind_kmh is not none %} · Wind {{ weather.wind_kmh }} km/h{% endif %}{% if weather.updated_at %} · {{ weather.updated_at }}{% endif %}</small>
+      {% else %}
+      <small id="weatherMeta" style="color:#5f6368;font-size:10px;display:block;">{{ weather.source if weather else 'Weather unavailable' }}</small>
+      {% endif %}
+    </div>
+    <button type="button" id="locateWeatherBtn" class="text-btn" title="Use my current location for weather" aria-label="Use my current location for weather" style="padding:4px;"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">my_location</span></button>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+{% extends "dashboard.html" %}
+{% set active = 'events' %}
+{% set page_title = 'Edit ' ~ event.title %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('events.detail', slug=event.slug) }}">← Back to event</a>
+</div>
+
+<section class="panel" style="max-width:680px;">
+  <h1 class="page-title">Edit Event</h1>
+  <form class="module-form" method="post" action="{{ url_for('events.edit', slug=event.slug) }}">
+    {{ form.hidden_tag() }}
+    <div class="field">
+      <label for="title">Event title</label>
+      {{ form.title(id="title") }}
+      {% if form.title.errors %}<ul class="field-error">{% for err in form.title.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="field">
+      <label for="description">Description</label>
+      {{ form.description(id="description") }}
+      {% if form.description.errors %}<ul class="field-error">{% for err in form.description.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="field">
+      <label for="event_date">Date &amp; time</label>
+      {{ form.event_date(id="event_date", type="datetime-local") }}
+      {% if form.event_date.errors %}<ul class="field-error">{% for err in form.event_date.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="field">
+      <label for="venue">Venue</label>
+      {{ form.venue(id="venue") }}
+      {% if form.venue.errors %}<ul class="field-error">{% for err in form.venue.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="field">
+      <label for="city">City</label>
+      {{ form.city(id="city") }}
+      {% if form.city.errors %}<ul class="field-error">{% for err in form.city.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      {{ form.category(id="category") }}
+      {% if form.category.errors %}<ul class="field-error">{% for err in form.category.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="field">
+      <label for="capacity">Capacity (optional)</label>
+      {{ form.capacity(id="capacity", type="number", min="1") }}
+      {% if form.capacity.errors %}<ul class="field-error">{% for err in form.capacity.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <button type="submit" class="btn-primary">Save Changes</button>
+  </form>
+</section>
+{% endblock %}

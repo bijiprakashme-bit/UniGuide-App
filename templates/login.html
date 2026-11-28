@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in — UniGuide{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="app">
+  <div class="login-layout">
+    {% include "components/_login_panel.html" %}
+    <section class="login-side">
+      {% include "components/_login_form.html" %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+{% endblock %}

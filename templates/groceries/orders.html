@@ -1,0 +1,38 @@
+{% extends "dashboard.html" %}
+{% set active = 'groceries' %}
+{% set page_title = 'Grocery Orders' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon" aria-hidden="true"></div>
+  <div>
+    <h1 class="page-title">Your Grocery Orders</h1>
+    <p class="page-intro">History of your demonstration grocery orders.</p>
+  </div>
+</div>
+
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('groceries.index') }}">← Back to groceries</a>
+</div>
+
+<section class="panel">
+  {% for order in orders %}
+  <div class="basket-item">
+    <div>
+      <strong>Order #{{ order.id }}</strong>
+      <span class="sample-badge">{{ order.status | title }}</span>
+      {% if order.is_demo %}<span class="pill pill-amber">Demo</span>{% endif %}
+      <div class="listing-meta">{{ order.created_at.strftime('%d %b %Y') if order.created_at else '' }} · {{ order.items | length }} item(s)</div>
+    </div>
+    <div class="inline-form">
+      <strong>£{{ "%.2f"|format(order.total_gbp or 0) }}</strong>
+      <a class="btn-outline btn-sm" href="{{ url_for('groceries.order_detail', id=order.id) }}">View</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No grocery orders placed yet. <a href="{{ url_for('groceries.index') }}">Shop groceries →</a></p>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

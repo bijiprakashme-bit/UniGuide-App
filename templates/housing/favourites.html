@@ -1,0 +1,44 @@
+{% extends "dashboard.html" %}
+{% set active = 'housing' %}
+{% set page_title = 'Saved Housing' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon" aria-hidden="true">favorite</div>
+  <div>
+    <h1 class="page-title">Saved Listings</h1>
+    <p class="page-intro">Your shortlisted student accommodation.</p>
+  </div>
+</div>
+
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('housing.index') }}">← Browse all housing</a>
+</div>
+
+<div class="housing-grid">
+  {% for fav in favourites %}
+  {% set listing = fav.listing if fav.listing is defined else fav %}
+  <article class="listing-card">
+    <div class="tag-list">
+      {% if listing.is_verified %}<span class="verified-badge">Verified</span>{% endif %}
+      {% if listing.data_source == 'sample' %}<span class="sample-badge">Sample listing</span>{% endif %}
+    </div>
+    <h3><a href="{{ url_for('housing.detail', slug=listing.slug) }}">{{ listing.title }}</a></h3>
+    <p class="listing-meta">{{ listing.area }} · {{ listing.room_type | replace('_',' ') | title }}</p>
+    <p class="listing-rent"><strong>£{{ "%.0f"|format(listing.rent_pcm) }}</strong>/month</p>
+    <div class="listing-actions">
+      <a class="btn-outline" href="{{ url_for('housing.detail', slug=listing.slug) }}">View details</a>
+      <button class="fav-btn active"
+              data-listing-id="{{ listing.id }}"
+              data-url="{{ url_for('housing.toggle_favourite', id=listing.id) }}"
+              aria-label="Unsave listing"
+              type="button"><span class="material-symbols-outlined" aria-hidden="true">favorite</span></button>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state">
+    <p>You have no saved listings yet. <a href="{{ url_for('housing.index') }}">Browse housing →</a></p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

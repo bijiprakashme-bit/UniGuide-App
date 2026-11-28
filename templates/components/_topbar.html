@@ -1,0 +1,24 @@
+<header class="topbar">
+  <button class="hamb" id="menuBtn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
+  <div class="search" role="search">
+    <span class="material-symbols-outlined" aria-hidden="true">search</span>
+    <input id="globalSearch" type="text" placeholder="Search housing, events, groceries…" aria-label="Search UniGuide" value="{{ request.args.get('q', '') }}">
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="notificationsBtn" type="button"
+            onclick="window.location='{{ url_for('notifications.index') }}'"
+            aria-label="Notifications ({{ unread_notification_count }} unread)">
+      <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+      {% if unread_notification_count > 0 %}
+      <span class="notif-badge">{{ unread_notification_count }}</span>
+      {% endif %}
+    </button>
+    <div class="user">
+      <div class="avatar" id="avatar" aria-hidden="true">{{ current_user_info.initials if current_user_info else (initials or 'G') }}</div>
+      <span>
+        <b id="userName">{{ current_user_info.display_name if current_user_info else (student_name or 'Guest') }}</b><br>
+        <small class="user-role">{{ (current_user_info.role | title ~ ' account') if current_user_info and current_user_info.role else 'Student account' }}</small>
+      </span>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,30 @@
+{% extends "dashboard.html" %}
+{% set active = 'groceries' %}
+{% set page_title = 'Order #' ~ order.id %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('groceries.orders') }}">← Back to orders</a>
+</div>
+
+<section class="panel">
+  <div class="tag-list">
+    <span class="verified-badge">{{ order.status | title }}</span>
+    {% if order.is_demo %}<span class="sample-badge">Demo order · no payment taken</span>{% endif %}
+  </div>
+  <h1 class="page-title" style="margin-top:8px;">Grocery Order #{{ order.id }}</h1>
+  <p class="listing-meta">
+    Delivery to: {{ order.delivery_address or 'Not specified' }}
+    {% if order.delivery_date %} · Date: {{ order.delivery_date.strftime('%d %b %Y') }}{% endif %}
+  </p>
+
+  {% for item in order.items %}
+  <div class="basket-item">
+    <span>{{ item.product.name }} ({{ item.quantity }} × £{{ "%.2f"|format(item.unit_price_gbp) }})</span>
+    <strong>£{{ "%.2f"|format(item.unit_price_gbp * item.quantity) }}</strong>
+  </div>
+  {% endfor %}
+
+  <div class="basket-total">Total: £{{ "%.2f"|format(order.total_gbp or 0) }}</div>
+</section>
+{% endblock %}

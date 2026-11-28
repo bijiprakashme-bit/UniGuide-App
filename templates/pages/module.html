@@ -1,0 +1,28 @@
+{% extends "dashboard.html" %}
+
+{% block meta %}
+  <meta name="description" content="{{ module.summary }}">
+{% endblock %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon" aria-hidden="true">{{ module.emoji }}</div>
+  <div>
+    <h1 class="page-title">{{ module.name }}</h1>
+    <p class="page-intro">{{ module.intro }}</p>
+  </div>
+</div>
+
+<div class="section-heading">
+  <h2>Capabilities</h2>
+  <span class="section-note">Interactive prototype · demo actions</span>
+</div>
+
+{% include "components/_module_cards.html" %}
+
+<section class="panel support-panel">
+  <h3>Need help with {{ module.name | lower }}?</h3>
+  <p class="support-text">Live bookings, payments, verification and provider integrations will be connected during backend development.</p>
+  <button class="btn-outline" id="supportAction" type="button" data-toast="Support request is a prototype placeholder.">Contact support →</button>
+</section>
+{% endblock %}

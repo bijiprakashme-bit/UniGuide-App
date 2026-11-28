@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Create account — UniGuide{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="app">
+  <div class="login-layout">
+    {% include "components/_login_panel.html" %}
+    <section class="login-side">
+      <form class="login-card" method="post" action="{{ url_for('auth.register') }}" novalidate>
+        {{ form.hidden_tag() }}
+        <h2>Create your account</h2>
+        <p class="sub">Join UniGuide to access student housing, essentials &amp; events</p>
+
+        <div class="field">
+          <label for="display_name">Full name</label>
+          <div class="input-wrap">
+            {{ form.display_name(id="display_name", placeholder="e.g. Alex Johnson", required=True) }}
+          </div>
+          {% if form.display_name.errors %}
+          <ul class="field-error" style="color:#dc2626;font-size:12px;list-style:none;padding:0;margin:4px 0 0;">{% for err in form.display_name.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            {{ form.email(id="email", placeholder="you@university.ac.uk", required=True) }}
+          </div>
+          {% if form.email.errors %}
+          <ul class="field-error" style="color:#dc2626;font-size:12px;list-style:none;padding:0;margin:4px 0 0;">{% for err in form.email.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="university">University (optional)</label>
+          <div class="input-wrap">
+            {{ form.university(id="university", placeholder="e.g. Newcastle University") }}
+          </div>
+          {% if form.university.errors %}
+          <ul class="field-error" style="color:#dc2626;font-size:12px;list-style:none;padding:0;margin:4px 0 0;">{% for err in form.university.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            {{ form.password(id="password", placeholder="Min 8 chars, 1 uppercase, 1 digit", required=True) }}
+          </div>
+          {% if form.password.errors %}
+          <ul class="field-error" style="color:#dc2626;font-size:12px;list-style:none;padding:0;margin:4px 0 0;">{% for err in form.password.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="confirm">Confirm password</label>
+          <div class="input-wrap">
+            {{ form.confirm(id="confirm", placeholder="Repeat password", required=True) }}
+          </div>
+          {% if form.confirm.errors %}
+          <ul class="field-error" style="color:#dc2626;font-size:12px;list-style:none;padding:0;margin:4px 0 0;">{% for err in form.confirm.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <button class="primary" type="submit">Create Account <span aria-hidden="true">→</span></button>
+
+        <p class="signup">Already have an account? <a class="text-btn" href="{{ url_for('auth.login') }}">Sign in</a></p>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

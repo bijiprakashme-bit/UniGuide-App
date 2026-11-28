@@ -1,0 +1,278 @@
+/* UniGuide — Login page. Extracted from the wireframe's <style> block. */
+
+.login-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, .9fr) minmax(360px,1.1fr);
+  gap: 20px;
+  padding: 22px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.brand-panel {
+  border-radius: 24px;
+  background: linear-gradient(155deg,#eaf2ff,#f8fbff 60%,#e4edff);
+  padding: clamp(28px,4vw,60px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 690px;
+  overflow: hidden;
+  position: relative;
+}
+
+.eyebrow {
+  color: var(--blue);
+  font-weight: 750;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-size: 12px;
+  margin-top: 42px;
+}
+
+.brand-panel h1 {
+  font-size: clamp(34px,4vw,54px);
+  line-height: 1.09;
+  letter-spacing: -1.8px;
+  margin: 14px 0;
+}
+
+.brand-panel p {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #53627e;
+  max-width: 480px;
+}
+
+.city-art {
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(75px,10vw,130px);
+  background: linear-gradient(180deg,transparent,#d9e9ff);
+  border-radius: 20px;
+  margin: 18px 0;
+}
+
+.feature-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  color: #344563;
+  font-size: 13px;
+}
+
+.feature-list span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.login-side {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-card {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 60px #1a37630c;
+  border-radius: 24px;
+  padding: clamp(26px,4vw,48px);
+  width: min(100%,500px);
+}
+
+.login-card h2 {
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 0 0 8px;
+}
+
+.sub {
+  color: var(--muted);
+  margin: 0 0 26px;
+}
+
+.role-tabs {
+  display: flex;
+  background: #f2f5fb;
+  padding: 5px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.role-tabs button {
+  border: 0;
+  background: transparent;
+  flex: 1;
+  padding: 11px 8px;
+  border-radius: 9px;
+  color: #64718a;
+}
+
+.role-tabs button.active {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 2px 8px #14213d12;
+  font-weight: 700;
+}
+
+.field {
+  margin: 17px 0;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.field input {
+  width: 100%;
+  padding: 14px 44px 14px 14px;
+  border: 1px solid #d9e2f0;
+  border-radius: 11px;
+  outline: none;
+  background: white;
+}
+
+.field input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #4f46e51a;
+}
+
+.input-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #64718a;
+  padding: 5px;
+}
+
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  margin: 12px 0 22px;
+}
+
+.form-row label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.primary {
+  background: var(--blue);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 18px;
+  font-weight: 600;
+  width: 100%;
+  box-shadow: 0 1px 3px rgba(26, 115, 232, 0.25);
+  transition: background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.primary:hover {
+  background: var(--blue2);
+  box-shadow: 0 2px 6px rgba(26, 115, 232, 0.35);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #8994a9;
+  font-size: 12px;
+  margin: 22px 0;
+}
+
+.divider:before,
+.divider:after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+
+.social {
+  display: flex;
+  gap: 12px;
+}
+
+.social button,
+.social a.social-btn {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 10px;
+  padding: 12px;
+  font-weight: 650;
+  color: #344563;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.signup {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 24px 0 0;
+}
+
+.demo-note {
+  margin-top: 17px;
+  padding: 10px 12px;
+  background: #f5f7ff;
+  border-radius: 9px;
+  color: #5b6680;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media(max-width:760px) {
+  .login-layout {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .brand-panel {
+    min-height: auto;
+    padding: 25px;
+  }
+
+  .brand-panel h1 {
+    font-size: 34px;
+  }
+
+  .city-art {
+    height: 90px;
+    margin: 5px 0;
+  }
+
+  .brand-panel .eyebrow,
+  .brand-panel>div:nth-last-child(1) {
+    display: none;
+  }
+
+  .login-side {
+    padding: 5px;
+  }
+}

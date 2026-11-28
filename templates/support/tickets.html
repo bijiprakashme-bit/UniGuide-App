@@ -1,0 +1,39 @@
+{% extends "dashboard.html" %}
+{% set active = 'support' %}
+{% set page_title = 'Your Support Tickets' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon" aria-hidden="true"></div>
+  <div>
+    <h1 class="page-title">Your Support Tickets</h1>
+    <p class="page-intro">Track your submitted help requests.</p>
+  </div>
+</div>
+
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('support.index') }}">← Back to Support &amp; FAQ</a>
+</div>
+
+<section class="panel">
+  {% for ticket in tickets %}
+  <div class="basket-item">
+    <div>
+      <strong><a href="{{ url_for('support.ticket_detail', id=ticket.id) }}">{{ ticket.subject }}</a></strong>
+      <div class="listing-meta">
+        {{ (ticket.category or 'general') | title }} ·
+        {{ ticket.created_at.strftime('%d %b %Y') if ticket.created_at else '' }}
+      </div>
+    </div>
+    <div class="inline-form">
+      <span class="tag">{{ ticket.status | replace('_',' ') | title }}</span>
+      <a class="btn-outline btn-sm" href="{{ url_for('support.ticket_detail', id=ticket.id) }}">View</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>You have not submitted any support tickets yet. <a href="{{ url_for('support.index') }}">Ask a question →</a></p>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

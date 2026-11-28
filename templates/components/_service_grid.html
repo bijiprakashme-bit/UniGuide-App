@@ -1,0 +1,24 @@
+<div class="section-heading">
+  <h2>Get started</h2>
+  <a class="text-btn" href="{{ url_for('services.index') }}">View all services →</a>
+</div>
+<div class="services">
+  {% set default_services = [
+    {'icon': 'home_work', 'name': 'Housing', 'tagline': 'Verified student rooms & flats', 'endpoint': 'housing.index'},
+    {'icon': 'shopping_cart', 'name': 'Groceries', 'tagline': 'World food & daily essentials', 'endpoint': 'groceries.index'},
+    {'icon': 'inventory_2', 'name': 'Starter Kits', 'tagline': 'Bedding, kitchen & arrival packs', 'endpoint': 'kits.index'},
+    {'icon': 'account_balance', 'name': 'Banking & Finance', 'tagline': 'UK accounts, NHS & guides', 'endpoint': 'finance.index'},
+    {'icon': 'directions_transit', 'name': 'Travel & Transit', 'tagline': 'Metro passes & airport transfers', 'endpoint': 'travel.index'},
+    {'icon': 'fitness_center', 'name': 'Gyms & Sport', 'tagline': 'Student fitness memberships', 'endpoint': 'gyms.index'},
+    {'icon': 'event', 'name': 'Events', 'tagline': 'Mixers, workshops & trips', 'endpoint': 'events.index'},
+    {'icon': 'forum', 'name': 'Community', 'tagline': 'Student societies & study groups', 'endpoint': 'community.index'},
+    {'icon': 'smartphone', 'name': 'Mobile & eSIM', 'tagline': 'UK SIM & data guidance', 'endpoint': 'mobile_esim.index'}
+  ] %}
+  {% for service in (services if services else default_services) %}
+  <a class="service" href="{{ url_for(service.endpoint) if service.endpoint is defined else url_for('services.index') }}">
+    <span class="emoji material-symbols-outlined" aria-hidden="true">{{ service.icon if service.icon is defined else 'apps' }}</span>
+    <strong>{{ service.name }}</strong>
+    <small>{{ service.tagline }}</small>
+  </a>
+  {% endfor %}
+</div>

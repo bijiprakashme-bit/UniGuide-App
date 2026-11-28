@@ -1,0 +1,84 @@
+/* UniGuide module-specific styles */
+
+.filter-form { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; align-items:center; }
+.filter-form input, .filter-form select { border:1px solid var(--line); border-radius:9px; padding:9px 12px; background:#f8faff; font-family:inherit; font-size:14px; }
+.filter-form button.primary { background:var(--blue); color:white; border:0; border-radius:9px; padding:9px 16px; font-weight:700; cursor:pointer; }
+
+.housing-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+.listing-card { background:white; border:1px solid var(--line); border-radius:15px; padding:18px; display:flex; flex-direction:column; gap:6px; }
+.listing-card h3 { margin:4px 0; font-size:16px; }
+.listing-card h3 a { color:inherit; text-decoration:none; }
+.listing-card h3 a:hover { color:var(--blue); }
+.listing-meta { color:var(--muted); font-size:13px; margin:0; }
+.listing-rent { margin:4px 0 0; }
+.listing-rent strong { font-size:20px; color:var(--blue); }
+.listing-actions { display:flex; gap:10px; align-items:center; margin-top:auto; padding-top:12px; }
+.fav-btn { background:none; border:1px solid var(--line); border-radius:50%; width:36px; height:36px; font-size:18px; color:#e74c3c; cursor:pointer; display:inline-grid; place-items:center; }
+.fav-btn.active { background:#fff0f0; border-color:#e74c3c; }
+
+.kit-grid, .product-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+.product-card, .kit-card { background:white; border:1px solid var(--line); border-radius:15px; padding:16px; display:flex; flex-direction:column; gap:8px; }
+.product-price { font-size:18px; font-weight:700; color:var(--blue); }
+
+.basket-item { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.basket-total { font-size:22px; font-weight:800; text-align:right; padding:16px 0; }
+
+.demo-banner { background:#fffbe6; border:1px solid #f0d060; border-radius:10px; padding:12px 16px; font-size:13px; color:#7a5c00; margin-bottom:16px; }
+
+.event-card { background:white; border:1px solid var(--line); border-radius:15px; padding:18px; display:flex; gap:15px; align-items:flex-start; margin-bottom:12px; }
+.spots-badge { background:#e3f8eb; color:#16834a; border-radius:20px; padding:3px 10px; font-size:12px; display:inline-block; }
+.spots-badge.full { background:#fef2f2; color:#dc2626; }
+
+.group-card { background:white; border:1px solid var(--line); border-radius:15px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+
+.notif-item { padding:14px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; justify-content:space-between; align-items:flex-start; }
+.notif-item.unread { background:#f0f4ff; border-left:3px solid var(--blue); }
+.notif-badge { background:#e74c3c; color:white; border-radius:50%; min-width:18px; height:18px; padding:0 4px; font-size:11px; display:inline-grid; place-items:center; position:absolute; top:2px; right:2px; font-weight:700; }
+.icon-btn { position:relative; }
+
+.gym-card { background:white; border:1px solid var(--line); border-radius:15px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+.membership-option { border:1px solid var(--line); border-radius:10px; padding:14px; margin:8px 0; background:#f8faff; }
+
+.finance-guide { background:white; border:1px solid var(--line); border-radius:15px; padding:18px; margin-bottom:12px; }
+.guide-category { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+
+.pagination { display:flex; gap:12px; align-items:center; justify-content:center; padding:20px 0; }
+.pagination a { color:var(--blue); font-weight:700; text-decoration:none; }
+
+.sample-badge, .pill-amber { background:#fef3c7; color:#92400e; border-radius:20px; padding:3px 10px; font-size:11px; display:inline-block; font-weight:600; }
+.verified-badge { background:#d1fae5; color:#065f46; border-radius:20px; padding:3px 10px; font-size:11px; display:inline-block; font-weight:600; }
+
+/* Shared module form & card helpers */
+.module-form { display:flex; flex-direction:column; gap:14px; max-width:620px; }
+.module-form .field { display:flex; flex-direction:column; gap:6px; }
+.module-form label { font-size:13px; font-weight:600; color:var(--ink); }
+.module-form input, .module-form select, .module-form textarea {
+  border:1px solid var(--line); border-radius:9px; padding:10px 12px; background:#f8faff; font-family:inherit; font-size:14px;
+}
+.module-form textarea { min-height:96px; resize:vertical; }
+.field-error, .form-errors { color:#dc2626; font-size:12px; margin:2px 0 0; list-style:none; padding:0; }
+
+.listing-card, .product-card, .kit-card, .event-card, .group-card, .gym-card, .finance-guide {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.listing-card:hover, .product-card:hover, .kit-card:hover, .group-card:hover, .gym-card:hover {
+  border-color: #c7d2fe;
+  box-shadow: 0 6px 18px rgba(20, 33, 61, 0.05);
+}
+
+.btn-primary { background:var(--blue); color:white; border:0; border-radius:9px; padding:10px 18px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; font-size:14px; transition: filter 0.15s ease; }
+.btn-primary:hover { filter:brightness(1.06); }
+.btn-danger { background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; border-radius:9px; padding:8px 14px; font-weight:600; cursor:pointer; font-size:13px; }
+.btn-sm { padding:6px 12px; font-size:13px; }
+
+.page-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:18px; }
+.empty-state { background:white; border:1px dashed var(--line); border-radius:15px; padding:28px; text-align:center; color:var(--muted); grid-column:1/-1; }
+.tag-list { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
+.tag { background:#f1f5f9; color:#334155; border-radius:20px; padding:3px 10px; font-size:12px; }
+.detail-grid { display:grid; grid-template-columns:2fr 1fr; gap:18px; align-items:start; }
+.inline-form { display:inline-flex; gap:8px; align-items:center; }
+.qty-input { width:68px; border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+
+@media(max-width:760px) {
+  .housing-grid, .kit-grid, .product-grid, .detail-grid { grid-template-columns:1fr; }
+}

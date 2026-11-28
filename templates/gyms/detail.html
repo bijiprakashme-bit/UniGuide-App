@@ -1,0 +1,64 @@
+{% extends "dashboard.html" %}
+{% set active = 'gyms' %}
+{% set page_title = gym.name %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('gyms.index') }}">← Back to gyms</a>
+</div>
+
+<div class="detail-grid">
+  <section class="panel">
+    <div class="tag-list">
+      {% if gym.data_source == 'sample' %}<span class="sample-badge">Sample listing</span>{% endif %}
+      <span class="tag">{{ gym.city }}</span>
+    </div>
+    <h1 class="page-title" style="margin-top:8px;">{{ gym.name }}</h1>
+    <p class="listing-meta">{{ gym.address }}{% if gym.postcode %}, {{ gym.postcode }}{% endif %}</p>
+    <p style="margin-top:12px;">{{ gym.description }}</p>
+
+    {% if facilities %}
+    <h3 style="margin-top:18px;">Facilities</h3>
+    <div class="tag-list">
+      {% for fac in facilities %}
+      <span class="tag">{{ fac }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if membership_options %}
+    <h3 style="margin-top:18px;">Membership Options</h3>
+    {% for opt in membership_options %}
+    <div class="membership-option">
+      <strong>{{ opt.name }}</strong> — <span style="color:var(--blue);font-weight:700;">£{{ opt.price_gbp }}</span>
+      {% if opt.duration %}<small class="listing-meta">({{ opt.duration }})</small>{% endif %}
+      {% if opt.notes %}<div class="listing-meta">{{ opt.notes }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h3>Send Membership Enquiry</h3>
+    <div class="demo-banner">Demo enquiry — no membership is activated or billed.</div>
+    {% if current_user.is_authenticated %}
+    <form class="module-form" method="post" action="{{ url_for('gyms.enquire', slug=gym.slug) }}">
+      {{ form.hidden_tag() }}
+      <div class="field">
+        <label for="membership_option">Membership option</label>
+        {{ form.membership_option(id="membership_option", placeholder="e.g. Student Monthly") }}
+        {% if form.membership_option.errors %}<ul class="field-error">{% for err in form.membership_option.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="message">Message (optional)</label>
+        {{ form.message(id="message", placeholder="Questions about off-peak hours, inductions, etc.") }}
+        {% if form.message.errors %}<ul class="field-error">{% for err in form.message.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <button type="submit" class="btn-primary">Send Enquiry</button>
+    </form>
+    {% else %}
+    <p><a href="{{ url_for('auth.login') }}">Sign in</a> to send a gym enquiry.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+<div class="lower-grid">
+  <section class="panel">
+    <h3>Your to-do list
+      <button class="text-btn panel-link" id="resetTasks" type="button"
+              data-url="{{ url_for('dashboard.reset_checklist') }}">Reset</button>
+    </h3>
+    <div id="tasks">
+      {% for task, item in tasks %}
+      <label class="task">
+        <input type="checkbox"
+               data-task-id="{{ task.id }}"
+               data-url="{{ url_for('dashboard.toggle_checklist', task_id=task.id) }}"
+               {% if item and item.is_complete %}checked{% endif %}>
+        <span>{{ task.title }}<small>{{ task.subtitle }}</small></span>
+      </label>
+      {% endfor %}
+      {% if not tasks %}
+      <p class="empty-state">No tasks yet. <a href="{{ url_for('finance.index') }}">Start your setup checklist →</a></p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Recommended for you</h3>
+    {% for item in recommendations %}
+    <div class="mini-card">
+      <div class="mini-image material-symbols-outlined" aria-hidden="true">home_work</div>
+      <div>
+        <strong><a href="{{ url_for('housing.detail', slug=item.slug) }}">{{ item.title }}</a></strong>
+        <small>{{ item.area }} · £{{ "%.0f"|format(item.rent_pcm) }}/mo</small>
+        {% if item.is_verified %}<span class="pill">Verified</span>{% endif %}
+        {% if item.data_source == 'sample' %}<span class="pill pill-amber">Sample</span>{% endif %}
+      </div>
+    </div>
+    {% else %}
+    <p class="empty-state">No recommendations available yet.</p>
+    {% endfor %}
+    <a class="text-btn" href="{{ url_for('housing.index') }}">Explore recommendations →</a>
+  </section>
+
+  <section class="panel">
+    <h3>Upcoming events <a class="text-btn panel-link" href="{{ url_for('events.index') }}">View all</a></h3>
+    {% for event in events %}
+    <div class="event">
+      <div class="datebox">{{ event.event_date.strftime('%b').upper() }}<b>{{ event.event_date.strftime('%d') }}</b></div>
+      <div>
+        <strong><a href="{{ url_for('events.detail', slug=event.slug) }}">{{ event.title }}</a></strong>
+        <small>{{ event.venue }} · {{ event.city }}</small>
+      </div>
+    </div>
+    {% else %}
+    <p class="empty-state">No upcoming events yet.</p>
+    {% endfor %}
+    <a class="text-btn" href="{{ url_for('events.index') }}">Discover events →</a>
+  </section>
+</div>

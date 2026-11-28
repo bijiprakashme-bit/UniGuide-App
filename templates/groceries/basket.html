@@ -1,0 +1,57 @@
+{% extends "dashboard.html" %}
+{% set active = 'groceries' %}
+{% set page_title = 'Grocery Basket' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon" aria-hidden="true"></div>
+  <div>
+    <h1 class="page-title">Your Grocery Basket</h1>
+    <p class="page-intro">Review items before placing your demo order.</p>
+  </div>
+</div>
+
+<div class="demo-banner">
+  <strong>Demo basket:</strong> Totals are calculated on the server. No real payment will be taken.
+</div>
+
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('groceries.index') }}">← Continue shopping</a>
+</div>
+
+<section class="panel">
+  {% if basket and basket.items %}
+    {% for item in basket.items %}
+    <div class="basket-item">
+      <div>
+        <strong>{{ item.product.name }}</strong>
+        <div class="listing-meta">£{{ "%.2f"|format(item.unit_price_gbp) }} × {{ item.quantity }}</div>
+      </div>
+      <div class="inline-form">
+        <form method="post" action="{{ url_for('groceries.basket_update', item_id=item.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock_qty or 99 }}" class="qty-input" aria-label="Quantity">
+          <button type="submit" class="btn-outline btn-sm">Update</button>
+        </form>
+        <form method="post" action="{{ url_for('groceries.basket_remove', item_id=item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-danger">Remove</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="basket-total">
+      Total: £{{ "%.2f"|format(basket.total_gbp or 0) }}
+    </div>
+
+    <div style="text-align:right;">
+      <a class="btn-primary" href="{{ url_for('groceries.checkout') }}">Proceed to Checkout →</a>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Your grocery basket is empty. <a href="{{ url_for('groceries.index') }}">Browse groceries →</a></p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

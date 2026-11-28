@@ -1,0 +1,88 @@
+{% extends "dashboard.html" %}
+{% set active = 'events' %}
+{% set page_title = page_title or 'Events' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon" aria-hidden="true"></div>
+  <div>
+    <h1 class="page-title">Student Events</h1>
+    <p class="page-intro">Meet fellow students at mixers, workshops, and city trips.</p>
+  </div>
+</div>
+
+<div class="page-actions">
+  {% if current_user.is_authenticated %}
+  <a class="btn-outline" href="{{ url_for('events.my_events') }}">My RSVPs</a>
+  {% if current_user.role == 'admin' %}
+  <a class="btn-primary" href="{{ url_for('events.create') }}">+ Create Event</a>
+  {% endif %}
+  {% endif %}
+</div>
+
+<form class="filter-form" method="get" action="{{ url_for('events.index') }}">
+  <select name="category">
+    <option value="">All categories</option>
+    <option value="mixer" {% if request.args.get('category')=='mixer' %}selected{% endif %}>Mixer</option>
+    <option value="workshop" {% if request.args.get('category')=='workshop' %}selected{% endif %}>Workshop</option>
+    <option value="cultural" {% if request.args.get('category')=='cultural' %}selected{% endif %}>Cultural</option>
+    <option value="trip" {% if request.args.get('category')=='trip' %}selected{% endif %}>Trip</option>
+    <option value="sports" {% if request.args.get('category')=='sports' %}selected{% endif %}>Sports</option>
+  </select>
+  <input type="date" name="date_from" value="{{ request.args.get('date_from','') }}" aria-label="From date">
+  <input type="date" name="date_to" value="{{ request.args.get('date_to','') }}" aria-label="To date">
+  <button type="submit" class="primary">Filter</button>
+  {% if request.args %}
+  <a href="{{ url_for('events.index') }}" class="text-btn">Clear</a>
+  {% endif %}
+</form>
+
+<div>
+  {% set ev_list = events.items if events is defined and events.items is defined else (events or []) %}
+  {% for event in ev_list %}
+  <article class="event-card">
+    <div class="datebox">{{ event.event_date.strftime('%b').upper() }}<b>{{ event.event_date.strftime('%d') }}</b></div>
+    <div style="flex:1;">
+      <div class="tag-list">
+        {% if event.category %}<span class="tag">{{ event.category | title }}</span>{% endif %}
+        {% if event.data_source == 'sample' %}<span class="sample-badge">Sample event</span>{% endif %}
+        <span class="spots-badge {% if event.spots_left == 0 %}full{% endif %}">
+          {% if event.spots_left > 0 %}{{ event.spots_left }} spots left{% else %}Full{% endif %}
+        </span>
+      </div>
+      <h3 style="margin:6px 0;"><a href="{{ url_for('events.detail', slug=event.slug) }}">{{ event.title }}</a></h3>
+      <p class="listing-meta">{{ event.event_date.strftime('%d %b %Y, %H:%M') }} · {{ event.venue }} · {{ event.city }}</p>
+    </div>
+    <div class="inline-form">
+      <a class="btn-outline btn-sm" href="{{ url_for('events.detail', slug=event.slug) }}">Details</a>
+      {% if current_user.is_authenticated %}
+        {% if user_rsvp_ids and event.id in user_rsvp_ids %}
+        <span class="verified-badge">Going</span>
+        {% elif event.spots_left > 0 %}
+        <form method="post" action="{{ url_for('events.rsvp', slug=event.slug) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-primary btn-sm">RSVP</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state">
+    <p>No events match your filter. <a href="{{ url_for('events.index') }}">View all events</a></p>
+  </div>
+  {% endfor %}
+</div>
+
+{% if events is defined and events.pages is defined and events.pages > 1 %}
+<div class="pagination">
+  {% if events.has_prev %}
+  <a href="{{ url_for('events.index', page=events.prev_num, category=request.args.get('category',''), date_from=request.args.get('date_from',''), date_to=request.args.get('date_to','')) }}">← Previous</a>
+  {% endif %}
+  <span>Page {{ events.page }} of {{ events.pages }}</span>
+  {% if events.has_next %}
+  <a href="{{ url_for('events.index', page=events.next_num, category=request.args.get('category',''), date_from=request.args.get('date_from',''), date_to=request.args.get('date_to','')) }}">Next →</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

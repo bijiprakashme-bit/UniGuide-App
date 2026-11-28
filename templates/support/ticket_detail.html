@@ -1,0 +1,30 @@
+{% extends "dashboard.html" %}
+{% set active = 'support' %}
+{% set page_title = 'Ticket #' ~ ticket.id %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('support.tickets') }}">← Back to tickets</a>
+</div>
+
+<section class="panel">
+  <div class="tag-list">
+    <span class="tag">{{ (ticket.category or 'general') | title }}</span>
+    <span class="verified-badge">{{ ticket.status | replace('_',' ') | title }}</span>
+  </div>
+  <h1 class="page-title" style="margin-top:8px;">{{ ticket.subject }}</h1>
+  <p class="listing-meta">Submitted {{ ticket.created_at.strftime('%d %b %Y, %H:%M') if ticket.created_at else '' }}</p>
+  <p style="margin-top:14px;">{{ ticket.body }}</p>
+
+  {% if ticket.replies %}
+  <h3 style="margin-top:24px;">Replies</h3>
+  {% for reply in ticket.replies %}
+  <div class="membership-option">
+    <strong>{{ 'Support Staff' if reply.is_staff else (reply.author.display_name if reply.author else 'You') }}</strong>
+    <small class="listing-meta"> · {{ reply.created_at.strftime('%d %b %Y, %H:%M') if reply.created_at else '' }}</small>
+    <p style="margin:6px 0 0;">{{ reply.body }}</p>
+  </div>
+  {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

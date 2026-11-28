@@ -1,0 +1,9 @@
+<div class="module-grid">
+  {% for capability in module.capabilities %}
+  <article class="module-card">
+    <div class="module-card-icon" aria-hidden="true">{{ capability_icons[loop.index0 % capability_icons | length] }}</div>
+    <p class="capability">{{ capability }}</p>
+    <button type="button" data-capability="{{ capability }}">Open</button>
+  </article>
+  {% endfor %}
+</div>

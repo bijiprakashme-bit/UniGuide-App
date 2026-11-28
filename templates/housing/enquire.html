@@ -1,0 +1,36 @@
+{% extends "dashboard.html" %}
+{% set active = 'housing' %}
+{% set page_title = 'Request Viewing' %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('housing.detail', slug=listing.slug) }}">← Back to {{ listing.title }}</a>
+</div>
+
+<section class="panel" style="max-width:640px;">
+  <h1 class="page-title">Request Viewing</h1>
+  <p class="listing-meta">{{ listing.title }} · {{ listing.area }} (£{{ "%.0f"|format(listing.rent_pcm) }}/mo)</p>
+  <div class="demo-banner" style="margin-top:12px;">
+    A demo viewing request will be recorded — no real scheduling occurs.
+  </div>
+
+  <form class="module-form" method="post" action="{{ url_for('housing.enquire', slug=listing.slug) }}">
+    {{ form.hidden_tag() }}
+    <div class="field">
+      <label for="preferred_date">Preferred viewing date</label>
+      {{ form.preferred_date(id="preferred_date", type="date") }}
+      {% if form.preferred_date.errors %}
+      <ul class="field-error">{% for err in form.preferred_date.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <div class="field">
+      <label for="message">Message</label>
+      {{ form.message(id="message", placeholder="Introduce yourself or ask about bills, tenancy length, etc.") }}
+      {% if form.message.errors %}
+      <ul class="field-error">{% for err in form.message.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <button type="submit" class="btn-primary">Submit Viewing Request</button>
+  </form>
+</section>
+{% endblock %}

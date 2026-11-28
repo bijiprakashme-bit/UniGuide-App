@@ -1,0 +1,89 @@
+{% extends "dashboard.html" %}
+{% set active = 'housing' %}
+{% set page_title = listing.title %}
+
+{% block page_content %}
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('housing.index') }}">← Back to housing</a>
+</div>
+
+{% if listing.data_source == 'sample' %}
+<div class="demo-banner">
+  <strong>Sample listing:</strong> This property is demonstration data for local preview. No live landlord integration is connected.
+</div>
+{% endif %}
+
+<div class="detail-grid">
+  <section class="panel">
+    <div class="tag-list">
+      {% if listing.is_verified %}<span class="verified-badge">Verified</span>{% endif %}
+      {% if listing.data_source == 'sample' %}<span class="sample-badge">Sample listing</span>{% endif %}
+    </div>
+    <h1 class="page-title" style="margin-top:10px;">{{ listing.title }}</h1>
+    <p class="listing-meta">{{ listing.address }}{% if listing.area %}, {{ listing.area }}{% endif %} · {{ listing.city }} {{ listing.postcode or '' }}</p>
+    <p class="listing-rent" style="margin:14px 0;"><strong>£{{ "%.0f"|format(listing.rent_pcm) }}</strong> / month · {{ listing.room_type | replace('_',' ') | title }}</p>
+
+    <p>{{ listing.description }}</p>
+
+    <div class="tag-list" style="margin-top:16px;">
+      <span class="tag">{{ listing.bedrooms or 1 }} bed</span>
+      <span class="tag">{{ listing.bathrooms or 1 }} bath</span>
+      {% if listing.available_from %}<span class="tag">From {{ listing.available_from.strftime('%d %b %Y') }}</span>{% endif %}
+      {% if listing.available_to %}<span class="tag">Until {{ listing.available_to.strftime('%d %b %Y') }}</span>{% endif %}
+    </div>
+
+    {% if amenities %}
+    <h3 style="margin-top:20px;">Amenities</h3>
+    <div class="tag-list">
+      {% for item in amenities %}
+      <span class="tag">{{ item }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="listing-actions" style="margin-top:20px;">
+      {% if current_user.is_authenticated %}
+      <button class="fav-btn {% if is_favourite %}active{% endif %}"
+              data-listing-id="{{ listing.id }}"
+              data-url="{{ url_for('housing.toggle_favourite', id=listing.id) }}"
+              aria-label="{% if is_favourite %}Unsave{% else %}Save{% endif %} listing"
+              type="button">
+        <span class="material-symbols-outlined" aria-hidden="true">{% if is_favourite %}favorite{% else %}favorite_border{% endif %}</span>
+      </button>
+      <span>{% if is_favourite %}Saved in favourites{% else %}Save to favourites{% endif %}</span>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Request a Viewing</h3>
+    <div class="demo-banner">A demo viewing request will be recorded — no real scheduling occurs.</div>
+    {% if current_user.is_authenticated %}
+      {% if form is defined %}
+      <form class="module-form" method="post" action="{{ url_for('housing.enquire', slug=listing.slug) }}">
+        {{ form.hidden_tag() }}
+        <div class="field">
+          <label for="preferred_date">Preferred date</label>
+          {{ form.preferred_date(id="preferred_date", type="date") }}
+          {% if form.preferred_date.errors %}
+          <ul class="field-error">{% for err in form.preferred_date.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label for="message">Message (optional)</label>
+          {{ form.message(id="message", placeholder="Questions about bills, move-in date, or facilities…") }}
+          {% if form.message.errors %}
+          <ul class="field-error">{% for err in form.message.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+        <button type="submit" class="btn-primary">Request Viewing</button>
+      </form>
+      {% else %}
+      <a class="btn-primary" href="{{ url_for('housing.enquire', slug=listing.slug) }}">Request Viewing →</a>
+      {% endif %}
+    {% else %}
+      <p><a href="{{ url_for('auth.login') }}">Sign in</a> to save this property or request a viewing.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

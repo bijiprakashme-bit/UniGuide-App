@@ -1,0 +1,88 @@
+{% extends "dashboard.html" %}
+{% set active = 'groceries' %}
+{% set page_title = page_title or 'Groceries' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">shopping_cart</div>
+  <div>
+    <h1 class="page-title">Groceries</h1>
+    <p class="page-intro">World food &amp; daily essentials delivered to your student accommodation.</p>
+  </div>
+</div>
+
+<div class="demo-banner">
+  <strong>Sample catalogue:</strong> Prices and stock are demonstration data. Demo orders do not charge any payment.
+</div>
+
+<div class="page-actions">
+  {% if current_user.is_authenticated %}
+  <a class="btn-primary" href="{{ url_for('groceries.basket') }}">View Basket</a>
+  <a class="btn-outline" href="{{ url_for('groceries.orders') }}">Order History</a>
+  {% endif %}
+</div>
+
+{% if categories %}
+<div class="tag-list" style="margin-bottom:16px;">
+  <a class="btn-outline btn-sm" href="{{ url_for('groceries.index') }}">All Categories</a>
+  {% for cat in categories %}
+  <a class="btn-outline btn-sm" href="{{ url_for('groceries.category', slug=cat.slug) }}">{{ cat.name }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<form class="filter-form" method="get" action="{{ url_for('groceries.index') }}">
+  <input type="text" name="q" placeholder="Search groceries…" value="{{ request.args.get('q','') }}">
+  <select name="dietary">
+    <option value="">Any dietary tag</option>
+    <option value="vegetarian" {% if request.args.get('dietary')=='vegetarian' %}selected{% endif %}>Vegetarian</option>
+    <option value="vegan" {% if request.args.get('dietary')=='vegan' %}selected{% endif %}>Vegan</option>
+    <option value="halal" {% if request.args.get('dietary')=='halal' %}selected{% endif %}>Halal</option>
+    <option value="gluten-free" {% if request.args.get('dietary')=='gluten-free' %}selected{% endif %}>Gluten-free</option>
+  </select>
+  <button type="submit" class="primary">Filter</button>
+  {% if request.args %}
+  <a href="{{ url_for('groceries.index') }}" class="text-btn">Clear</a>
+  {% endif %}
+</form>
+
+<div class="product-grid">
+  {% set prod_list = products.items if products is defined and products.items is defined else (products or []) %}
+  {% for product in prod_list %}
+  <article class="product-card">
+    <div class="tag-list">
+      {% if product.data_source == 'sample' %}<span class="sample-badge">Sample</span>{% endif %}
+      {% if product.is_available and product.stock_qty > 0 %}
+      <span class="verified-badge">In stock ({{ product.stock_qty }})</span>
+      {% else %}
+      <span class="spots-badge full">Out of stock</span>
+      {% endif %}
+    </div>
+    <h3 style="margin:4px 0;">{{ product.name }}</h3>
+    {% if product.description %}<p class="listing-meta">{{ product.description }}</p>{% endif %}
+    {% if product.dietary_tags %}
+    <div class="tag-list">
+      {% for tag in product.dietary_tags.split(',') %}
+      <span class="tag">{{ tag.strip() }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="product-price">£{{ "%.2f"|format(product.price) }} <small style="font-weight:400;color:var(--muted);font-size:13px;">/ {{ product.unit or 'item' }}</small></div>
+    {% if current_user.is_authenticated and product.is_available and product.stock_qty > 0 %}
+    <form method="post" action="{{ url_for('groceries.basket_add') }}" class="inline-form" style="margin-top:auto;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="product_id" value="{{ product.id }}">
+      <input type="number" name="quantity" value="1" min="1" max="{{ product.stock_qty }}" class="qty-input" aria-label="Quantity">
+      <button type="submit" class="btn-primary btn-sm">Add to basket</button>
+    </form>
+    {% elif not current_user.is_authenticated %}
+    <a class="btn-outline btn-sm" href="{{ url_for('auth.login') }}">Sign in to order</a>
+    {% endif %}
+  </article>
+  {% else %}
+  <div class="empty-state">
+    <p>No grocery products found. <a href="{{ url_for('groceries.index') }}">View all products</a></p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

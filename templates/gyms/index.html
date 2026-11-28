@@ -1,0 +1,43 @@
+{% extends "dashboard.html" %}
+{% set active = 'gyms' %}
+{% set page_title = page_title or 'Gyms & Sport' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">fitness_center</div>
+  <div>
+    <h1 class="page-title">Gyms &amp; Sport</h1>
+    <p class="page-intro">Compare student fitness centres and send membership enquiries.</p>
+  </div>
+</div>
+
+<form class="filter-form" method="get" action="{{ url_for('gyms.index') }}">
+  <input type="text" name="q" placeholder="Search gyms or facilities…" value="{{ q or request.args.get('q','') }}">
+  <input type="text" name="city" placeholder="City…" value="{{ city or request.args.get('city','') }}">
+  <button type="submit" class="primary">Search</button>
+  {% if request.args %}
+  <a href="{{ url_for('gyms.index') }}" class="text-btn">Clear</a>
+  {% endif %}
+</form>
+
+<div class="housing-grid">
+  {% for gym in gyms %}
+  <article class="gym-card">
+    <div class="tag-list">
+      {% if gym.data_source == 'sample' %}<span class="sample-badge">Sample listing</span>{% endif %}
+      <span class="tag">{{ gym.city }}</span>
+    </div>
+    <h3 style="margin:4px 0;"><a href="{{ url_for('gyms.detail', slug=gym.slug) }}">{{ gym.name }}</a></h3>
+    <p class="listing-meta">{{ gym.address }}{% if gym.postcode %}, {{ gym.postcode }}{% endif %}</p>
+    <p class="listing-meta">{{ gym.description }}</p>
+    <div class="listing-actions">
+      <a class="btn-outline btn-sm" href="{{ url_for('gyms.detail', slug=gym.slug) }}">View facilities &amp; plans →</a>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state">
+    <p>No gyms match your search. <a href="{{ url_for('gyms.index') }}">View all gyms</a></p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "dashboard.html" %}
+{% set active = 'mobile-esim' %}
+{% set page_title = page_title or 'Mobile & eSIM' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">smartphone</div>
+  <div>
+    <h1 class="page-title">Mobile &amp; eSIM Guidance</h1>
+    <p class="page-intro">Stay connected from the moment you land in the UK.</p>
+  </div>
+</div>
+
+<div class="demo-banner">
+  <strong>Sample guidance · no live provider:</strong> Plans shown below are illustrative examples only. No SIM activation or payment occurs here.
+</div>
+
+<div class="housing-grid" style="margin-bottom:20px;">
+  {% for plan in plans %}
+  <article class="listing-card">
+    <span class="sample-badge">Sample plan</span>
+    <h3>{{ plan.plan }}</h3>
+    <p class="listing-meta">{{ plan.provider }} · {{ plan.validity }}</p>
+    <p class="listing-rent"><strong>£{{ plan.price_gbp }}</strong></p>
+    <p class="listing-meta">{{ plan.notes }}</p>
+  </article>
+  {% endfor %}
+</div>
+
+{% if tasks %}
+<section class="panel">
+  <h3>eSIM Checklist</h3>
+  <div id="tasks">
+    {% for task, item in tasks %}
+    <label class="task">
+      {% if current_user.is_authenticated %}
+      <input type="checkbox"
+             data-task-id="{{ task.id }}"
+             data-url="{{ url_for('dashboard.toggle_checklist', task_id=task.id) }}"
+             {% if item and item.is_complete %}checked{% endif %}>
+      {% endif %}
+      <span>{{ task.title }}<small>{{ task.subtitle }}</small></span>
+    </label>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

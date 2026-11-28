@@ -1,0 +1,97 @@
+{% extends "dashboard.html" %}
+{% set active = 'settings' %}
+{% set page_title = page_title or 'Settings' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">settings</div>
+  <div>
+    <h1 class="page-title">Account Settings</h1>
+    <p class="page-intro">Manage your student profile, password, and notification preferences.</p>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <section class="panel">
+    <h3>Profile Details</h3>
+    <form class="module-form" method="post" action="{{ url_for('settings.update_profile') }}">
+      {{ profile_form.hidden_tag() }}
+      <div class="field">
+        <label for="display_name">Display name</label>
+        {{ profile_form.display_name(id="display_name") }}
+        {% if profile_form.display_name.errors %}<ul class="field-error">{% for err in profile_form.display_name.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="university">University</label>
+        {{ profile_form.university(id="university") }}
+        {% if profile_form.university.errors %}<ul class="field-error">{% for err in profile_form.university.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="course">Course</label>
+        {{ profile_form.course(id="course") }}
+        {% if profile_form.course.errors %}<ul class="field-error">{% for err in profile_form.course.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="city">City</label>
+        {{ profile_form.city(id="city") }}
+        {% if profile_form.city.errors %}<ul class="field-error">{% for err in profile_form.city.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="arrival_date">Arrival date</label>
+        {{ profile_form.arrival_date(id="arrival_date", type="date") }}
+        {% if profile_form.arrival_date.errors %}<ul class="field-error">{% for err in profile_form.arrival_date.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field">
+        <label for="dietary_preference">Dietary preference</label>
+        {{ profile_form.dietary_preference(id="dietary_preference") }}
+      </div>
+      <div class="field">
+        <label for="bio">Bio</label>
+        {{ profile_form.bio(id="bio") }}
+      </div>
+      <button type="submit" class="btn-primary">Save changes</button>
+    </form>
+  </section>
+
+  <div>
+    <section class="panel" style="margin-bottom:18px;">
+      <h3>Change Password</h3>
+      <form class="module-form" method="post" action="{{ url_for('settings.change_password') }}">
+        {{ password_form.hidden_tag() }}
+        <div class="field">
+          <label for="current_password">Current password</label>
+          {{ password_form.current_password(id="current_password") }}
+          {% if password_form.current_password.errors %}<ul class="field-error">{% for err in password_form.current_password.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="field">
+          <label for="new_password">New password</label>
+          {{ password_form.new_password(id="new_password") }}
+          {% if password_form.new_password.errors %}<ul class="field-error">{% for err in password_form.new_password.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="field">
+          <label for="confirm_password">Confirm new password</label>
+          {{ password_form.confirm_password(id="confirm_password") }}
+          {% if password_form.confirm_password.errors %}<ul class="field-error">{% for err in password_form.confirm_password.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <button type="submit" class="btn-primary">Change password</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>Notification Preferences</h3>
+      <form class="module-form" method="post" action="{{ url_for('settings.update_notifications') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="task">
+          <input type="checkbox" name="email_notifications" {% if current_user.profile and current_user.profile.email_notifications %}checked{% endif %}>
+          <span>Email notifications<small>Demo preference only — no emails sent locally</small></span>
+        </label>
+        <label class="task">
+          <input type="checkbox" name="event_reminders" {% if not current_user.profile or current_user.profile.event_reminders is not defined or current_user.profile.event_reminders %}checked{% endif %}>
+          <span>Event reminders<small>In-app notifications for upcoming RSVPs</small></span>
+        </label>
+        <button type="submit" class="btn-outline">Save Preferences</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

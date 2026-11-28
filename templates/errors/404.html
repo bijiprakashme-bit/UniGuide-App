@@ -1,0 +1,29 @@
+{% extends "dashboard.html" if current_user.is_authenticated else "base.html" %}
+{% set active = '' %}
+{% set page_title = 'Page Not Found' %}
+
+{% block page_content %}
+<section class="panel" style="max-width:560px;margin:40px auto;text-align:center;">
+  <div style="font-size:42px;"></div>
+  <h1 class="page-title">404 — Page Not Found</h1>
+  <p class="page-intro">We couldn't find the page you were looking for.</p>
+  <a class="btn-primary" href="{{ url_for('dashboard.index') if current_user.is_authenticated else url_for('auth.login') }}">
+    {{ 'Return to Dashboard' if current_user.is_authenticated else 'Go to Sign In' }}
+  </a>
+</section>
+{% endblock %}
+
+{% block body %}
+{% if current_user.is_authenticated %}
+  {{ super() }}
+{% else %}
+<div style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg,#f5f7fb);">
+  <section class="panel" style="max-width:480px;text-align:center;background:white;padding:32px;border-radius:16px;border:1px solid #e2e8f0;">
+    <div style="font-size:42px;"></div>
+    <h1>404 — Page Not Found</h1>
+    <p>We couldn't find the page you were looking for.</p>
+    <a class="btn-primary" href="{{ url_for('auth.login') }}" style="display:inline-block;margin-top:12px;padding:10px 18px;background:#2563eb;color:white;border-radius:9px;text-decoration:none;font-weight:700;">Go to Sign In</a>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

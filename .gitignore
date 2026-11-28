@@ -1,0 +1,49 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+
+# === Virtual environments ===
+.venv/
+venv/
+ENV/
+env/
+
+# === Flask / instance ===
+instance/
+*.db
+*.sqlite3
+
+# === Environment & secrets ===
+.env
+.env.*
+!.env.example
+
+# === Flask-Migrate generated versions (keep folder, ignore auto-generated files) ===
+migrations/versions/*.py
+!migrations/versions/.gitkeep
+
+# === IDE ===
+.vscode/
+.idea/
+*.iml
+
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === Coverage & test artifacts ===
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# === Logs ===
+*.log

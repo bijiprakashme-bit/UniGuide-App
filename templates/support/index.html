@@ -1,0 +1,81 @@
+{% extends "dashboard.html" %}
+{% set active = 'support' %}
+{% set page_title = page_title or 'Support & FAQ' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon material-symbols-outlined" aria-hidden="true">help_outline</div>
+  <div>
+    <h1 class="page-title">Help &amp; Support</h1>
+    <p class="page-intro">Frequently asked questions and student support desk.</p>
+  </div>
+</div>
+
+<div class="page-actions">
+  {% if current_user.is_authenticated %}
+  <a class="btn-outline" href="{{ url_for('support.tickets') }}">Your Support Tickets</a>
+  {% endif %}
+</div>
+
+<div class="detail-grid">
+  <section class="panel">
+    <h3>Frequently Asked Questions</h3>
+    <div style="margin-top:12px;">
+      <h4>Housing &amp; Viewings</h4>
+      <p class="listing-meta">All housing listings in this local demo are sample properties. Submitting a viewing request records a demo enquiry for testing.</p>
+
+      <h4 style="margin-top:16px;">Groceries &amp; Starter Kits</h4>
+      <p class="listing-meta">Baskets and orders use server-computed totals in GBP. No real payment or courier dispatch takes place.</p>
+
+      <h4 style="margin-top:16px;">Banking, NHS &amp; eSIM</h4>
+      <p class="listing-meta">Our Banking &amp; Finance and Mobile &amp; eSIM guides provide sample checklists and UK arrival guidance. Never enter real bank credentials.</p>
+
+      <h4 style="margin-top:16px;">Account &amp; Password</h4>
+      <p class="listing-meta">You can update your profile, dietary preferences, and password anytime in Settings.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Submit a Support Ticket</h3>
+    {% if current_user.is_authenticated %}
+      <form class="module-form" method="post" action="{{ url_for('support.create_ticket') }}">
+        {% if form is defined %}
+          {{ form.hidden_tag() }}
+          <div class="field">
+            <label for="subject">Subject</label>
+            {{ form.subject(id="subject", placeholder="Brief summary of your question") }}
+            {% if form.subject.errors %}<ul class="field-error">{% for err in form.subject.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+          <div class="field">
+            <label for="category">Category</label>
+            {{ form.category(id="category") }}
+            {% if form.category.errors %}<ul class="field-error">{% for err in form.category.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+          <div class="field">
+            <label for="body">Message</label>
+            {{ form.body(id="body", placeholder="Describe how we can help…") }}
+            {% if form.body.errors %}<ul class="field-error">{% for err in form.body.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        {% else %}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field"><label for="subject">Subject</label><input id="subject" name="subject" required></div>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              <option value="general">General</option>
+              <option value="housing">Housing</option>
+              <option value="groceries">Groceries</option>
+              <option value="kits">Starter Kits</option>
+              <option value="events">Events</option>
+            </select>
+          </div>
+          <div class="field"><label for="body">Message</label><textarea id="body" name="body" required></textarea></div>
+        {% endif %}
+        <button type="submit" class="btn-primary">Submit Ticket</button>
+      </form>
+    {% else %}
+      <p><a href="{{ url_for('auth.login') }}">Sign in</a> to submit a support ticket.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

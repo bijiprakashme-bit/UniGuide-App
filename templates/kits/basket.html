@@ -1,0 +1,57 @@
+{% extends "dashboard.html" %}
+{% set active = 'kits' %}
+{% set page_title = 'Kit Basket' %}
+
+{% block page_content %}
+<div class="module-header">
+  <div class="module-icon" aria-hidden="true"></div>
+  <div>
+    <h1 class="page-title">Your Starter Kit Basket</h1>
+    <p class="page-intro">Review your arrival essentials before placing a demo order.</p>
+  </div>
+</div>
+
+<div class="demo-banner">
+  <strong>Demo order:</strong> Totals are computed server-side. No real payment is taken.
+</div>
+
+<div class="page-actions">
+  <a class="text-btn" href="{{ url_for('kits.index') }}">← Continue browsing kits</a>
+</div>
+
+<section class="panel">
+  {% if basket and basket.items %}
+    {% for order_item in basket.items %}
+    <div class="basket-item">
+      <div>
+        <strong>{{ order_item.item.name }}</strong>
+        <div class="listing-meta">£{{ "%.2f"|format(order_item.unit_price_gbp) }} × {{ order_item.quantity }}</div>
+      </div>
+      <div class="inline-form">
+        <form method="post" action="{{ url_for('kits.basket_update', item_id=order_item.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="number" name="quantity" value="{{ order_item.quantity }}" min="1" max="{{ order_item.item.stock_qty or 99 }}" class="qty-input" aria-label="Quantity">
+          <button type="submit" class="btn-outline btn-sm">Update</button>
+        </form>
+        <form method="post" action="{{ url_for('kits.basket_remove', item_id=order_item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-danger">Remove</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="basket-total">
+      Total: £{{ "%.2f"|format(basket.total_gbp or 0) }}
+    </div>
+
+    <div style="text-align:right;">
+      <a class="btn-primary" href="{{ url_for('kits.checkout') }}">Proceed to Checkout →</a>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Your kit basket is empty. <a href="{{ url_for('kits.index') }}">Browse starter kits →</a></p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
